@@ -8,7 +8,11 @@ $latest_args = array(
 );
 $latest_query = new WP_Query( $latest_args );
 
-$latest_link = home_url( '/' );
+$archive_page = get_page_by_path( 'articles', OBJECT, 'page' );
+$latest_link = $archive_page && 'publish' === $archive_page->post_status
+    && 'page-article-archive.php' === get_page_template_slug( $archive_page->ID )
+    ? get_permalink( $archive_page )
+    : false;
 
 // もし記事が全くない場合はセクションごと表示しない
 if ( $latest_query->have_posts() ) :
@@ -33,9 +37,11 @@ if ( $latest_query->have_posts() ) :
       <?php endwhile; wp_reset_postdata(); ?>
     </div>
 
-    <div style="text-align: center; margin-top: 40px;">
-      <a href="<?php echo esc_url( $latest_link ); ?>" class="daifuk-btn daifuk-btn-secondary" style="margin-left:0;">もっと見る ➔</a>
-    </div>
+    <?php if ( $latest_link ) : ?>
+      <div style="text-align: center; margin-top: 40px;">
+        <a href="<?php echo esc_url( $latest_link ); ?>" class="daifuk-btn daifuk-btn-secondary" style="margin-left:0;">すべての記事を見る <span aria-hidden="true">➔</span></a>
+      </div>
+    <?php endif; ?>
   </div>
 </section>
 <?php endif; ?>
